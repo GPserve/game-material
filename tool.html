@@ -407,6 +407,9 @@ const LANGS = [
   { code: 'tw', label: '繁體中文' },
   { code: 'cn', label: '简体中文' },
   { code: 'en', label: 'English' },
+  { code: 'vi', label: 'Tiếng Việt' },
+  { code: 'th', label: 'ไทย' },
+  { code: 'ja', label: '日本語' },
 ];
 // 尺寸只決定輸出解析度；版位存在「比例」上，同比例的尺寸共用同一份版位
 const SIZES = [
@@ -836,7 +839,7 @@ document.querySelectorAll('.tab').forEach(b =>
 
 const IMP_KEYS = ['impLeadW', 'impLeadX', 'impLeadY', 'impTitleW', 'impTitleX', 'impTitleY'];
 const BUILTIN_THEMES = [...$('theme').options].map(o => o.value);
-const LANG_FILES = ['cn', 'en', 'tw'];
+const LANG_FILES = ['cn', 'en', 'tw', 'vi', 'th', 'ja'];
 
 // 一包一款：assets = { lead, cn, en, tw } 的 blob URL，款名取自 zip 檔名
 const pack = { name: null, game: null, assets: null, urls: [], layouts: {} };
