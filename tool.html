@@ -259,7 +259,7 @@
   <h1>Game Icon Generator</h1>
   <nav class="tabs" aria-label="View">
     <button class="tab on" data-mode="icons">Icons</button>
-    <button class="tab" data-mode="slots">Slots</button>
+    <button class="tab" data-mode="preset">Preset</button>
   </nav>
 </header>
 
@@ -399,9 +399,9 @@ cn.webp      localized title — also en.webp / tw.webp</pre>
 
 <script>
 const GAMES = ['ai_baccarat', 'ai_blackjack', 'ai_dragon_tiger', 'baccarat', 'blackjack', 'chicken', 'dice', 'dragon_tiger', 'flip', 'frog_cross', 'fruit_king', 'hilo', 'keno', 'limbo', 'mines', 'niu_niu', 'penguin', 'plinko', 'wheel'];
-// 老虎機：素材自帶背景、且方形／直式各出一套，不吃內建主題
-const SLOTS = ['aurora_bear', 'bunny_gold', 'dasheng', 'monster_party', 'pharaoh_cat'];
-const ALL = [...GAMES, ...SLOTS];
+// Preset：素材自帶背景（banner/ 一整套）、且方形／直式各出一套，不吃內建主題；不限老虎機
+const PRESET = ['aurora_bear', 'bunny_gold', 'dasheng', 'dragon_crash', 'monster_party', 'pharaoh_cat'];
+const ALL = [...GAMES, ...PRESET];
 const LANGS = [
   { code: 'none', label: 'None' },
   { code: 'tw', label: '繁體中文' },
@@ -436,8 +436,8 @@ let tuning = null;
 
 // 分頁只切換「哪張清單上 grid」與左欄顯示，合成路徑兩邊共用
 let mode = 'icons';
-const isSlot = g => SLOTS.includes(g);
-const activeList = () => mode === 'slots' ? SLOTS : GAMES;
+const isPreset = g => PRESET.includes(g);
+const activeList = () => mode === 'preset' ? PRESET : GAMES;
 
 if (location.protocol === 'file:') $('warn').style.display = 'block';
 LANGS.forEach(l => $('lang').add(new Option(l.label, l.code)));
@@ -456,8 +456,8 @@ const title = g => g.split('_').map(w => w === 'ai' ? 'AI' : w[0].toUpperCase() 
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg' };
 const ext = () => EXT[$('fmt').value] || 'webp';
 const themeName = () => $('theme').value.replace('bg_', '');
-// 老虎機沒有主題可選，檔名少一段
-const outName = (game, lang, size) => isSlot(game)
+// Preset 款沒有主題可選，檔名少一段
+const outName = (game, lang, size) => isPreset(game)
   ? `${game}_${lang}_${sizeKey(size)}.${ext()}`
   : `${game}_${themeName()}_${lang}_${sizeKey(size)}.${ext()}`;
 // 主題／語系／尺寸都取當前選擇：匯出的就是 grid 上看到的那幾張
@@ -513,9 +513,9 @@ async function drawComposite(cv, srcs, L) {
   }
 }
 
-// 老虎機自帶背景、方形（_sq）與直式各一套素材；一般款共用四套主題背景、單套主視覺
+// Preset 款自帶背景、方形（_sq）與直式各一套素材；一般款共用四套主題背景、單套主視覺
 function srcsOf(game, theme, lang, ratio) {
-  if (isSlot(game)) {
+  if (isPreset(game)) {
     const v = ratio === '1:1' ? '_sq' : '';
     return {
       bg: `${game}/banner/bg${v}.webp`,
@@ -600,7 +600,7 @@ async function renderThumb(g) {
 
 async function renderAll() {
   const parts = [langLabel($('lang').value), sizeKey(curSize())];
-  if (mode !== 'slots') parts.unshift(themeName());
+  if (mode !== 'preset') parts.unshift(themeName());
   $('note').textContent = parts.join(' / ');
   markCells();
   await Promise.all(activeList().map(renderThumb));
@@ -727,8 +727,8 @@ $('dlZip').onclick = async () => {
 
   if (files.length) {
     const zip = makeZip(files);
-    const zipName = mode === 'slots'
-      ? `slot-icons_${lang}_${sizeKey(size)}.zip`
+    const zipName = mode === 'preset'
+      ? `preset-icons_${lang}_${sizeKey(size)}.zip`
       : `game-icons_${themeName()}_${lang}_${sizeKey(size)}.zip`;
     saveBlob(zip, zipName);
     say(`${zipName} — ${files.length} icons, ${(zip.size / 1048576).toFixed(1)} MB${fail ? `, ${fail} failed` : ''}`);
@@ -820,13 +820,13 @@ $('lang').addEventListener('input', syncTitleState);
 
 /* ---------- tabs ---------- */
 
-// Slots 用自己的背景、也還沒支援素材包，兩個控制項在該頁收起來
+// Preset 用自己的背景、也還沒支援素材包，兩個控制項在該頁收起來
 function setMode(next) {
   mode = next;
   [...document.querySelectorAll('.tab')].forEach(b => b.classList.toggle('on', b.dataset.mode === next));
-  const slot = next === 'slots';
-  $('themeField').style.display = slot ? 'none' : '';
-  $('importField').style.display = slot ? 'none' : '';
+  const isPresetMode = next === 'preset';
+  $('themeField').style.display = isPresetMode ? 'none' : '';
+  $('importField').style.display = isPresetMode ? 'none' : '';
   buildGrid();
   countJobs();
   renderAll();
